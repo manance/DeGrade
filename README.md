@@ -76,21 +76,7 @@ php artisan key:generate
 
 ### 4. Sagatavo datubāzi
 
-Izvēlies **vienu** no variantiem.
-
-<details open>
-<summary><b>A variants: SQLite (vienkāršākais, nekas nav jāuzstāda)</b></summary>
-
-`.env` failā jau ir `DB_CONNECTION=sqlite`. Pietiek ar tukša faila izveidošanu:
-
-```bash
-touch database/database.sqlite      # Windows PowerShell: New-Item database/database.sqlite
-```
-
-</details>
-
-<details>
-<summary><b>B variants: PostgreSQL</b></summary>
+<summary><b>PostgreSQL</b></summary>
 
 1. Izveido tukšu datubāzi, piemēram, `degrade`.
 2. `.env` failā nomaini datubāzes rindas:
