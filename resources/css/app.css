@@ -1,9 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Familjen Grotesk', 'Instrument Sans', ui-sans-serif, sans-serif;
+
+    --color-paper: #eef2f6;
+    --color-ink: #16213a;
+
+    --color-brand-50: #eaf0fd;
+    --color-brand-100: #d5e0fb;
+    --color-brand-500: #3b63d6;
+    --color-brand-600: #2446a8;
+    --color-brand-700: #1b3585;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-paper);
+        background-image:
+            linear-gradient(to right, rgb(36 70 168 / 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(36 70 168 / 0.045) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
 }

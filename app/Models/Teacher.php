@@ -16,15 +16,12 @@ class Teacher extends Model
         'user_id',
         'school_id',
     ];
-    
+
     public function user(): BelongsTo{
         return $this->belongsTo(User::class);
     }
     public function school(): BelongsTo{
         return $this->belongsTo(School::class);
-    }
-    public function groups(): BelongsTo{
-        return $this->belongsTo(Group::class);
     }
     public function grades(): HasMany{
         return $this->hasMany(Grade::class);
