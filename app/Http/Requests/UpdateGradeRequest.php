@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Models\Grade;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateGradeRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->teacher !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('grade'))) {
+            $this->merge(['grade' => mb_strtolower(trim($this->input('grade')))]);
+        }
+    }
+
+    public function rules(): array
+    {
+        return [
+            'grade' => ['required', Rule::in(Grade::values())],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'grade.in' => 'Atzīmei jābūt skaitlim no 1 līdz 10 vai "n" (kavējums).',
+        ];
+    }
+}
