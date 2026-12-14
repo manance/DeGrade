@@ -44,7 +44,7 @@ Pirms sākšanas datorā jābūt uzstādītam:
 | PHP | 8.3 vai jaunāka | `php -v` |
 | Composer | 2.x | `composer -V` |
 | Node.js un npm | 20 vai jaunāka | `node -v` |
-| Datubāze | SQLite (iebūvēta) vai PostgreSQL | |
+| Datubāze | PostgreSQL 14 vai jaunāka | `psql --version` |
 
 > 💡 **Windows lietotājiem:** vienkāršākais veids ir [Laravel Herd](https://herd.laravel.com), kas uzstāda PHP un Composer vienā reizē. Der arī XAMPP vai Laragon.
 
@@ -74,25 +74,116 @@ cp .env.example .env        # Windows PowerShell: copy .env.example .env
 php artisan key:generate
 ```
 
-### 4. Sagatavo datubāzi
+### 4. Sagatavo PostgreSQL datubāzi
 
-<summary><b>PostgreSQL</b></summary>
+Lietotne glabā datus PostgreSQL datubāzē. Tai vajag **datubāzi**, **lietotāju** un **paroli**. Paroli tu izdomā pats. To nekur nevar "uzzināt", to iestata, kad izveido lietotāju.
 
-1. Izveido tukšu datubāzi, piemēram, `degrade`.
-2. `.env` failā nomaini datubāzes rindas:
+#### 4.1. Uzstādi PostgreSQL (ja vēl nav)
+
+| Sistēma | Kā uzstādīt |
+|---|---|
+| **Windows** | Lejupielādē instalētāju no [postgresql.org/download/windows](https://www.postgresql.org/download/windows/) un palaid. **Instalēšanas laikā tiks prasīts, lai izdomā paroli lietotājam `postgres`. Uzraksti to un saglabā!** Ports paliek `5432`. |
+| **macOS** | `brew install postgresql@17`, tad `brew services start postgresql@17` |
+| **Ubuntu / Debian** | `sudo apt install postgresql postgresql-contrib`, tad `sudo systemctl start postgresql` |
+
+> 💡 Ja Windows instalētājs jau prasīja paroli, vari izmantot to pašu `postgres` lietotāju un tālāk lasīt no **4.3.** punkta. Tomēr drošāk ir izveidot atsevišķu lietotāju savai lietotnei (4.2.).
+
+#### 4.2. Izveido lietotāju ar paroli un datubāzi
+
+Izvēlies **vienu** no veidiem.
+
+<details open>
+<summary><b>A variants: ar komandrindu (psql)</b></summary>
+
+**1. Atver psql**
+
+| Sistēma | Komanda |
+|---|---|
+| Windows | Sākuma izvēlnē atrodi **SQL Shell (psql)**. Visus jautājumus apstiprini ar `Enter` (server, database, port, username paliek noklusētie), bet pie **Password** ieraksti `postgres` lietotāja paroli no instalēšanas. |
+| macOS | `psql postgres` |
+| Ubuntu / Debian | `sudo -u postgres psql` |
+
+Kad redzi uzvedni `postgres=#`, esi iekšā.
+
+**2. Izveido lietotāju ar paroli un datubāzi**
+
+```sql
+CREATE USER degrade_user WITH PASSWORD 'IzdomaJaunuParoli123';
+CREATE DATABASE degrade OWNER degrade_user;
+```
+
+Šeit:
+
+- `degrade_user` ir lietotāja vārds (vari izvēlēties citu),
+- `IzdomaJaunuParoli123` ir **tava jaunā parole**. Nomaini to uz savu un iegaumē,
+- `degrade` ir datubāzes nosaukums.
+
+Abām komandām jāatbild `CREATE ROLE` un `CREATE DATABASE`. Ja kāda beidzas ar kļūdu, pārbaudi, vai rindas beigās ir semikols `;`.
+
+**3. Iziet no psql**
+
+```sql
+\q
+```
+
+</details>
+
+<details>
+<summary><b>B variants: ar pgAdmin (grafiskā programma)</b></summary>
+
+pgAdmin tiek uzstādīts kopā ar PostgreSQL Windows instalētājā.
+
+1. Atver **pgAdmin** un pieslēdzies serverim (prasīs `postgres` paroli no instalēšanas).
+2. Kreisajā pusē: **Login/Group Roles** → labais klikšķis → **Create** → **Login/Group Role…**
+3. Cilnē **General** ieraksti vārdu, piemēram, `degrade_user`.
+4. Cilnē **Definition** ieraksti **savu jauno paroli** laukā *Password*.
+5. Cilnē **Privileges** ieslēdz **Can login?** un saglabā ar **Save**.
+6. Tad **Databases** → labais klikšķis → **Create** → **Database…**
+7. Ieraksti nosaukumu `degrade`, laukā **Owner** izvēlies `degrade_user` un spied **Save**.
+
+</details>
+
+#### 4.3. Ieraksti paroli `.env` failā
+
+Atver projekta mapē failu `.env` un nomaini datubāzes rindas:
 
 ```env
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=degrade
-DB_USERNAME=postgres
-DB_PASSWORD=tava_parole
+DB_USERNAME=degrade_user
+DB_PASSWORD=IzdomaJaunuParoli123
 ```
 
-3. Pārliecinies, ka PHP ir ieslēgts paplašinājums `pdo_pgsql`.
+- `DB_USERNAME` un `DB_PASSWORD` ir tie paši, ko izveidoji 4.2. solī.
+- Ja parolē ir speciālās rakstzīmes (`#`, `$`, atstarpe, `"`), ieliec to pēdiņās: `DB_PASSWORD="Man#Parole$1"`.
+- Ja izmantoji `postgres` lietotāju, ieraksti `DB_USERNAME=postgres` un tā paroli.
+- Pārliecinies, ka PHP ir ieslēgts paplašinājums `pdo_pgsql` (to var pārbaudīt ar `php -m | grep pgsql`, Windows PowerShell: `php -m | findstr pgsql`).
 
-</details>
+#### 4.4. Pārbaudi savienojumu
+
+```bash
+php artisan migrate:status
+```
+
+Ja redzi tabulu vai ziņojumu, ka migrāciju tabula vēl nav izveidota, savienojums darbojas. Ja redzi kļūdu `password authentication failed`, parole `.env` failā neatbilst tai, ko iestatīji datubāzē.
+
+#### 4.5. Aizmirsi paroli vai nomaini to?
+
+Ja tev ir pieeja psql kā `postgres` lietotājam (4.2. soļa **A variants**), jaunu paroli lietotājam var iestatīt šādi:
+
+```sql
+ALTER USER degrade_user WITH PASSWORD 'JaunaParole456';
+```
+
+Pēc tam to pašu jauno paroli ieraksti `.env` failā un izpildi:
+
+```bash
+php artisan config:clear
+```
+
+> ⚠️ Ja esi aizmirsis arī paša `postgres` lietotāja paroli, vienkāršākais risinājums ir PostgreSQL pārinstalēšana (jaunai instalācijai paroli iestata no jauna). Kamēr tev nav svarīgu datu, tas ir drošākais veids.
 
 ### 5. Izveido tabulas un sākuma datus
 
@@ -255,7 +346,9 @@ database/
 | Studentam nav, ko izvēlēties pie grupas | Vispirms reģistrējies kā skolotājs un izveido grupu, vai palaid `php artisan db:seed`. |
 | `Vite manifest not found` | Palaid `npm run dev` vai vienreiz `npm run build`. |
 | Lapa bez stiliem (viss balts) | `npm run dev` nav palaists, vai izpildi `npm install`. |
-| `could not find driver` | PHP nav ieslēgts `pdo_sqlite` vai `pdo_pgsql` paplašinājums (`php.ini`). |
+| `could not find driver` | PHP nav ieslēgts `pdo_pgsql` paplašinājums. Atver `php.ini` un noņem `;` rindas `extension=pdo_pgsql` priekšā. |
+| `password authentication failed` | `.env` failā `DB_USERNAME` vai `DB_PASSWORD` neatbilst PostgreSQL lietotājam (skat. 4. soli). Pēc labojuma izpildi `php artisan config:clear`. |
+| `database "degrade" does not exist` | Datubāze nav izveidota (skat. 4.2. soli) vai `DB_DATABASE` nosaukums `.env` failā ir citāds. |
 | `No application encryption key` | Izpildi `php artisan key:generate`. |
 | Pēc `.env` izmaiņām nekas nemainās | Izpildi `php artisan config:clear`. |
 
@@ -280,7 +373,7 @@ php artisan test                  # palaiž testus
 - [Blade](https://laravel.com/docs/blade): veidņu sistēma
 - [Tailwind CSS 4](https://tailwindcss.com): dizains
 - [Vite](https://vitejs.dev): resursu sagatavošana
-- SQLite vai PostgreSQL: datubāze
+- PostgreSQL: datubāze
 
 ---
 
