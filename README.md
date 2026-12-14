@@ -8,7 +8,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Datubāze](https://img.shields.io/badge/DB-SQLite_%7C_PostgreSQL-336791?logo=postgresql&logoColor=white)
+![Datubāze](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white)
 
 </div>
 
