@@ -55,7 +55,7 @@ Pirms sākšanas datorā jābūt uzstādītam:
 ### 1. Lejupielādē projektu
 
 ```bash
-git clone <TAVA-REPOZITORIJA-URL> DeGrade
+git clone https://github.com/manance/DeGrade DeGrade
 cd DeGrade
 ```
 
